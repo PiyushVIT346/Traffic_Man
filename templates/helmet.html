@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helmet Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Helmet Detection</h1>
+        <p>Upload an image to detect helmets.</p>
+
+        <input type="file" id="imageUpload">
+        <button id="uploadBtn">Upload</button>
+
+        <h3>Prediction:</h3>
+        <p id="predictionText"></p>
+        <img id="uploadedImage" src="" alt="Uploaded Image" style="display:none; max-width: 300px;">
+
+        <br><br>
+        <a href="{{ url_for('home') }}"><button>Back to Home</button></a>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $("#uploadBtn").click(function() {
+                var formData = new FormData();
+                var fileInput = $("#imageUpload")[0].files[0];
+
+                if (!fileInput) {
+                    alert("Please select an image first.");
+                    return;
+                }
+
+                formData.append("image", fileInput);
+
+                $.ajax({
+                    url: "/upload_helmet",
+                    type: "POST",
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function(response) {
+                        if (response.prediction) {
+                            $("#predictionText").text("Prediction: " + response.prediction);
+                            $("#uploadedImage").attr("src", response.image_url).show();
+                        } else {
+                            alert("Prediction failed. Please try again.");
+                        }
+                    },
+                    error: function() {
+                        alert("Error uploading image.");
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

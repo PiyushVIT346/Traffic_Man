@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upload & Processing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Upload an Image for Processing</h2>
+        <input type="file" id="imageInput" accept="image/*">
+        <button onclick="uploadImage()">Predict</button>
+
+        <div id="output">
+            <h3>Processed Image:</h3>
+            <img id="processedImage" src="" style="display: none;">
+        </div>
+    </div>
+
+    <script>
+        function uploadImage() {
+            let input = document.getElementById("imageInput");
+            let file = input.files[0];
+            if (!file) {
+                alert("Please select an image.");
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("image", file);
+
+            fetch("/upload", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.processed_image) {
+                    let img = document.getElementById("processedImage");
+                    img.src = data.processed_image;
+                    img.style.display = "block";
+                } else {
+                    alert("Error processing image.");
+                }
+            })
+            .catch(error => console.error("Error:", error));
+        }
+    </script>
+</body>
+</html>

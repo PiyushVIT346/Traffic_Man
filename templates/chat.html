@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="chat-container">
+        <h1>Chat with AI</h1>
+        <input type="text" id="questionInput" placeholder="Ask about traffic rules...">
+        <button id="askButton">Ask</button>
+        <div id="responseArea"></div>
+        <a href="{{ url_for('home') }}"><button>Back to Home</button></a>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $("#askButton").click(function() {
+                var question = $("#questionInput").val();
+                
+                if (!question) {
+                    alert("Please enter a question.");
+                    return;
+                }
+
+                $.ajax({
+                    url: "/ask",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({ question: question }),
+                    success: function(response) {
+                        $("#responseArea").html("<p><strong>Response:</strong> " + response.response + "</p>");
+                    },
+                    error: function() {
+                        alert("Error fetching response.");
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
